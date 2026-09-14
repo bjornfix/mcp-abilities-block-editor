@@ -1,5 +1,5 @@
 <?php
-/** Check plugin loading without a browser runtime or global save interception. */
+/** Check dependency-free plugin loading and mandatory native save hook registration. */
 declare( strict_types=1 );
 
 define( 'ABSPATH', __DIR__ . '/' );
@@ -16,10 +16,10 @@ function did_action( string $name ): int {
 
 require_once dirname( __DIR__ ) . '/mcp-abilities-block-editor.php';
 
-if ( array( 'wp_abilities_api_categories_init', 'wp_abilities_api_init' ) !== $hooks ) {
-	throw new RuntimeException( 'The public plugin must register abilities without intercepting native saves.' );
+if ( array( 'mcp_content_write_preflight', 'rest_pre_insert_page', 'rest_pre_insert_post', 'wp_insert_post_data', 'wp_abilities_api_categories_init', 'wp_abilities_api_init' ) !== $hooks ) {
+	throw new RuntimeException( 'The plugin must register the mandatory native persistence guard and abilities.' );
 }
 if ( ! function_exists( 'mcp_abilities_gutenberg_validate_content_write_policy' ) ) {
 	throw new RuntimeException( 'The optional site write-policy Interface is missing.' );
 }
-echo "Portable plugin bootstrap passed; native saves are not intercepted.\n";
+echo "Plugin bootstrap passed; native persistence validation is registered.\n";

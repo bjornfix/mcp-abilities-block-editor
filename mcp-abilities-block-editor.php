@@ -3,7 +3,7 @@
  * Plugin Name: MCP Abilities - Block Editor
  * Plugin URI: https://devenia.com/plugins/mcp-abilities-block-editor/
  * Description: WordPress block-editor abilities for MCP. Parse, validate, inspect, generate, and update Gutenberg content safely.
- * Version: 0.20.36
+ * Version: 0.20.37
  * Author: basicus
  * Author URI: https://profiles.wordpress.org/basicus/
  * License: GPL-2.0+
@@ -151,6 +151,9 @@ require_once __DIR__ . '/includes/content-analysis.php';
 require_once __DIR__ . '/includes/block-mutations.php';
 require_once __DIR__ . '/includes/generation.php';
 require_once __DIR__ . '/includes/abilities.php';
+require_once __DIR__ . '/includes/class-native-validation.php';
+
+MCP_Abilities_Gutenberg_Native_Validation::register();
 
 add_action( 'wp_abilities_api_categories_init', 'mcp_abilities_gutenberg_register_category' );
 add_action( 'wp_abilities_api_init', 'mcp_abilities_gutenberg_register_abilities' );

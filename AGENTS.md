@@ -1,6 +1,6 @@
-# Public plugin portability
+# Native content validation
 
-- Keep this public plugin operable with its documented WordPress and PHP dependencies. Do not require a vendor browser, Node.js, a hosted evaluator, or a specific server filesystem layout for content operations.
-- Resolve site URLs, paths, registered blocks, theme settings, and permissions through native WordPress Interfaces. Keep provider-specific behavior in optional owning Adapters outside this plugin; do not hardcode deployment or vendor assumptions in this plugin.
-- Preserve native human editing. Do not add global persistence hooks that block ordinary WordPress saves on an external validation runtime.
-- Verify portability changes with `php tools/check-portable-bootstrap.php` and the relevant existing content-write tests.
+- Every page and post save, including native editor saves and autosave revisions, must pass the installed Gutenberg JavaScript validator. Reject invalid blocks and unavailable validation; caller flags cannot bypass this requirement.
+- Run the bundled validator locally with the authenticated writer and the installed WordPress block scripts. Resolve URLs, paths, registrations and permissions through native WordPress Interfaces. Keep the browser sandbox enabled and isolate its profile; require no external service.
+- Document PHP CLI, Node.js and Chrome requirements and configuration. Keep worker input private, preserve its path across WordPress bootstrap, and prevent preparation from saving content or sending mail.
+- Verify bootstrap with `php tools/check-portable-bootstrap.php` and exercise valid and invalid content through the native persistence and content-write Interfaces.

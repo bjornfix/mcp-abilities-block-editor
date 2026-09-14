@@ -4,7 +4,7 @@ Tags: mcp, gutenberg, block-editor, blocks, automation
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.20.36
+Stable tag: 0.20.37
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,6 +22,8 @@ The public surface covers four complete jobs:
 * Parse, serialize, transform, lock, insert, duplicate, move, bind, text-edit, normalize, and save nested Gutenberg block trees.
 
 Write operations use normal WordPress object permissions. Post and page writes also pass through the shared content-write policy before WordPress stores the block document. Site Editor writes require the WordPress capability for editing theme options.
+
+Page and post saves, including native editor saves and autosave revisions, require validation with the installed Gutenberg JavaScript block definitions. Invalid or unknown blocks and unavailable validation block the save. The server requires PHP CLI with proc_open, Node.js 22 or newer, and Chrome with its sandbox enabled. No hosted validation service is used.
 
 Included abilities:
 
@@ -146,6 +148,12 @@ Download the stable plugin ZIP from https://downloads.devenia.com/mcp-abilities-
 4. Discover the new `gutenberg/*` abilities through your MCP client.
 
 == Changelog ==
+
+= 0.20.37 =
+
+* Validate final page and post content with the installed Gutenberg JavaScript block definitions before saving.
+* Reject invalid or unknown blocks and stop saves when the local validator is unavailable.
+* Prepare editor assets with the current writer in an isolated process.
 
 = 0.20.36 =
 
