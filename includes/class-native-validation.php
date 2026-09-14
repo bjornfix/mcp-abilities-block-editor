@@ -4,6 +4,7 @@ declare( strict_types=1 );
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
 final class MCP_Abilities_Gutenberg_Native_Validation {
+	public const PROTOCOL_VERSION = 1;
 	private static array $checked = array();
 
 	public static function register(): void {
@@ -53,7 +54,9 @@ final class MCP_Abilities_Gutenberg_Native_Validation {
 		$post = clone $post;
 		$post->post_type = $type;
 		$result = self::validate( wp_unslash( (string) ( $data['post_content'] ?? '' ) ), $post );
-		if ( is_wp_error( $result ) ) wp_die( $result, '', array( 'response' => 422 ) );
+		if ( is_wp_error( $result ) ) {
+			wp_die( esc_html( $result->get_error_message() ), esc_html( $result->get_error_code() ), array( 'response' => (int) ( $result->get_error_data()['status'] ?? 422 ) ) );
+		}
 		return $data;
 	}
 
@@ -63,25 +66,31 @@ final class MCP_Abilities_Gutenberg_Native_Validation {
 		if ( array_key_exists( $key, self::$checked ) ) return self::$checked[ $key ];
 		$syntax = has_blocks( $content ) ? mcp_abilities_gutenberg_assert_valid_gutenberg_content( $content ) : true;
 		if ( is_wp_error( $syntax ) ) return $syntax;
-		$file = null;
 		try {
-			if ( ! function_exists( 'proc_open' ) ) throw new RuntimeException( 'The native validation runtime is unavailable.' );
+			$endpoint = defined( 'MCP_GUTENBERG_VALIDATION_URL' ) ? MCP_GUTENBERG_VALIDATION_URL : 'http://127.0.0.1:8765/validate';
+			$address = wp_parse_url( $endpoint );
+			if ( ! is_array( $address ) || 'http' !== ( $address['scheme'] ?? '' ) || '127.0.0.1' !== ( $address['host'] ?? '' ) || '/validate' !== ( $address['path'] ?? '' ) || isset( $address['user'] ) || isset( $address['pass'] ) || isset( $address['query'] ) || isset( $address['fragment'] ) ) {
+				throw new RuntimeException( 'Native validation requires its configured local loopback endpoint.' );
+			}
+			$admin = wp_parse_url( admin_url( 'post.php' ) );
 			$input = array(
-				'root' => ABSPATH, 'admin_url' => admin_url( 'post.php' ), 'user_id' => get_current_user_id(),
+				'protocol' => self::PROTOCOL_VERSION,
+				'root' => ABSPATH, 'admin' => $admin, 'user_id' => get_current_user_id(),
 				'post_id' => (int) $post->ID, 'post_type' => $post->post_type, 'content' => $content,
 			);
-			$file = tempnam( sys_get_temp_dir(), 'mcp-block-validation-' );
-			if ( false === $file ) throw new RuntimeException( 'Could not create native validation input.' );
-			chmod( $file, 0600 );
-			$json = wp_json_encode( $input );
-			if ( false === $json || false === file_put_contents( $file, $json ) ) throw new RuntimeException( 'Could not prepare native validation input.' );
-			$php = defined( 'MCP_GUTENBERG_PHP_BINARY' ) ? MCP_GUTENBERG_PHP_BINARY : PHP_BINDIR . '/php';
-			$prepared = self::run_process( array( $php, dirname( __DIR__ ) . '/runtime/prepare.php', $file ) );
-			if ( true !== ( $prepared['success'] ?? false ) ) throw new RuntimeException( 'Native editor preparation was incomplete.' );
-			$result = self::run_process(
-				array( defined( 'MCP_GUTENBERG_NODE_BINARY' ) ? MCP_GUTENBERG_NODE_BINARY : 'node', dirname( __DIR__ ) . '/runtime/validate.mjs', $file ),
-				array( 'PATH' => (string) getenv( 'PATH' ), 'LANG' => 'C.UTF-8' )
-			);
+			$body = wp_json_encode( $input );
+			if ( false === $body ) throw new RuntimeException( 'Native validation input could not be encoded.' );
+			$response = wp_remote_post( $endpoint, array(
+				'timeout' => 150, 'redirection' => 0, 'limit_response_size' => 1048576,
+				'headers' => array( 'Content-Type' => 'application/json', 'X-MCP-Validation-Signature' => hash_hmac( 'sha256', $body, wp_salt( 'auth' ) ) ),
+				'body' => $body,
+			) );
+			if ( is_wp_error( $response ) ) throw new RuntimeException( 'The local native validation process could not be reached.' );
+			$reply = json_decode( wp_remote_retrieve_body( $response ), true );
+			if ( 200 !== wp_remote_retrieve_response_code( $response ) || self::PROTOCOL_VERSION !== ( $reply['protocol'] ?? null ) || ! is_array( $reply['validation'] ?? null ) ) {
+				throw new RuntimeException( 'The local native validation process did not complete validation.' );
+			}
+			$result = $reply['validation'];
 			if ( ! array_key_exists( 'valid', $result ) ) throw new RuntimeException( 'The native editor runtime did not complete validation.' );
 			if ( true !== $result['valid'] || ! empty( $result['issues'] ) || ! empty( $result['unknown'] ) || ! empty( $result['errors'] ) || ! empty( $result['requests'] ) ) {
 				return self::$checked[ $key ] = new WP_Error( 'mcp_gutenberg_native_invalid', 'Save blocked: content did not pass native Gutenberg validation.', array( 'status' => 422, 'validation' => $result ) );
@@ -89,27 +98,7 @@ final class MCP_Abilities_Gutenberg_Native_Validation {
 			return self::$checked[ $key ] = true;
 		} catch ( Throwable $error ) {
 			return new WP_Error( 'mcp_gutenberg_native_unavailable', 'Save blocked: ' . $error->getMessage(), array( 'status' => 503 ) );
-		} finally {
-			if ( is_string( $file ) && is_file( $file ) ) unlink( $file );
 		}
-	}
-
-	/** Run only the bundled local workers; neither command nor input comes from HTTP parameters. */
-	private static function run_process( array $command, ?array $environment = null ): array {
-		$process = proc_open( $command,
-			array( 0 => array( 'pipe', 'r' ), 1 => array( 'pipe', 'w' ), 2 => array( 'file', '/dev/null', 'w' ) ),
-			$pipes, null, $environment
-		);
-		if ( ! is_resource( $process ) ) throw new RuntimeException( 'Could not start native editor validation.' );
-		fclose( $pipes[0] );
-		$output = stream_get_contents( $pipes[1], 1048576 );
-		fclose( $pipes[1] );
-		$exit = proc_close( $process );
-		$result = json_decode( (string) $output, true );
-		if ( 0 !== $exit || ! is_array( $result ) ) {
-			throw new RuntimeException( 'Native editor ' . basename( $command[1] ) . ' failed (exit ' . $exit . '): ' . ( is_array( $result ) ? ( $result['error'] ?? 'incomplete response' ) : 'incomplete response' ) );
-		}
-		return $result;
 	}
 
 	/** Build input using the current writer and the installed native editor. */

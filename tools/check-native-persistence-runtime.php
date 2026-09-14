@@ -13,8 +13,8 @@ $native_ids = array();
 $native_valid = '<!-- wp:paragraph --><p>Native validation fixture.</p><!-- /wp:paragraph -->';
 $native_invalid = '<!-- wp:generateblocks/text {"uniqueId":"testnative","tagName":"h2"} --><p class="gb-text">Wrong saved tag</p><!-- /wp:generateblocks/text -->';
 $native_die_filter = static function () {
-	return static function ( $message ) {
-		throw new RuntimeException( is_wp_error( $message ) ? $message->get_error_code() : (string) $message );
+	return static function ( $message, $title ) {
+		throw new RuntimeException( is_wp_error( $message ) ? $message->get_error_code() : (string) $title );
 	};
 };
 add_filter( 'wp_die_handler', $native_die_filter );

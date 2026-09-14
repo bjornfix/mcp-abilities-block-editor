@@ -5,7 +5,7 @@ import { join, sep } from 'node:path';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 
-const input = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+const input = JSON.parse(readFileSync(0, 'utf8'));
 const roots = input.roots.map(root => realpathSync(root) + sep);
 const directory = mkdtempSync(join(tmpdir(), 'mcp-native-validation-'));
 for (const part of ['config', 'cache', 'profile']) mkdirSync(join(directory, part), { mode: 0o700 });
@@ -49,12 +49,16 @@ async function evaluate(expression) {
   if (value.exceptionDetails) throw new Error(value.exceptionDetails.exception?.description || value.exceptionDetails.text);
   return value.result?.value;
 }
-const deadline = setTimeout(() => {
+const controller = new AbortController();
+function stopValidation() {
+  controller.abort();
   timedOut = true;
   for (const job of pending.values()) job.reject(new Error('Native validation exceeded 40 seconds.'));
   pending.clear();
   if (socket?.readyState === WebSocket.OPEN) void send('Browser.close', {}, null).catch(() => {});
-}, 40000);
+}
+const deadline = setTimeout(stopValidation, 40000);
+process.once('SIGTERM', stopValidation);
 
 try {
   browser = spawn(input.chrome, [
@@ -80,7 +84,7 @@ try {
     timeout.unref();
   });
   socket = new WebSocket(endpoint);
-  await once(socket, 'open');
+  await once(socket, 'open', { signal: controller.signal });
   socket.addEventListener('close', () => {
     for (const job of pending.values()) job.reject(new Error('Native editor connection closed.'));
     pending.clear();
