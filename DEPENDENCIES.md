@@ -14,7 +14,7 @@ Run the bundled process under the account that can read the WordPress installati
 node /srv/wordpress/wp-content/plugins/mcp-abilities-block-editor/runtime/server.mjs /srv/wordpress 8766
 ```
 
-Use the server's process manager to keep it running. The second argument restricts it to that site directory; use the common parent only when intentionally serving several WordPress installations. The process listens on `127.0.0.1` only. Keep the bundled runtime current when updating the plugin.
+Use the server's process manager to keep it running. Stopping it waits for active validations to finish. The second argument restricts it to that site directory; use the common parent only when intentionally serving several WordPress installations. The process listens on `127.0.0.1` only. Keep the bundled runtime current when updating the plugin.
 
 WordPress uses `http://127.0.0.1:8766/validate` by default. Set `MCP_GUTENBERG_VALIDATION_URL` in WordPress configuration when using another local port. The endpoint must remain the loopback `/validate` operation. Requests use WordPress's existing auth salt to authenticate the writer; no additional password or account is needed.
 

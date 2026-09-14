@@ -74,3 +74,5 @@ const server = createServer(async (request, response) => {
 server.requestTimeout = 150000;
 server.headersTimeout = 10000;
 server.listen(port, '127.0.0.1', () => process.stdout.write('Native Gutenberg validator listening on local port ' + port + '.\n'));
+
+for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => server.close());
