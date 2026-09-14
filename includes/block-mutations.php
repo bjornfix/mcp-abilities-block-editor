@@ -76,6 +76,52 @@ function mcp_abilities_gutenberg_get_block_by_path( array $blocks, array $path )
 }
 
 /**
+ * Splice children and their serialization slots together, preserving all HTML.
+ *
+ * @return array<string,mixed>|WP_Error
+ */
+function mcp_abilities_gutenberg_splice_inner_blocks( array $parent, int $position, int $remove, array $insert ) {
+	$children = is_array( $parent['inner_blocks'] ?? null ) ? $parent['inner_blocks'] : array();
+	$chunks   = is_array( $parent['inner_content'] ?? null ) ? $parent['inner_content'] : array();
+	$slots    = array_keys( array_filter( $chunks, 'is_null' ) );
+	if ( count( $slots ) !== count( $children ) ) {
+		return new WP_Error( 'mcp_gutenberg_child_slot_mismatch', 'Parent HTML slots do not match its inner blocks.' );
+	}
+	$position = max( 0, min( $position, count( $children ) ) );
+	$remove   = max( 0, min( $remove, count( $children ) - $position ) );
+
+	if ( ! empty( $insert ) && empty( $slots ) ) {
+		if ( empty( $chunks ) ) {
+			$chunks = array( '', '' );
+		} elseif ( 1 === count( $chunks ) ) {
+			$shell = (string) $chunks[0];
+			if ( '' === trim( $shell ) ) {
+				$chunks = array( $shell, '' );
+			} elseif ( preg_match( '/(?:<\/[a-z][a-z0-9:-]*>\s*)+$/i', $shell, $closing, PREG_OFFSET_CAPTURE ) ) {
+				$offset = (int) $closing[0][1];
+				$chunks = array( substr( $shell, 0, $offset ), substr( $shell, $offset ) );
+			} else {
+				return new WP_Error( 'mcp_gutenberg_child_insertion_unsupported', 'The empty target has no identifiable child position. Use a registered container pattern.' );
+			}
+		}
+	}
+
+	$insertion_offset = $slots[ $position ] ?? ( empty( $slots ) ? max( 0, count( $chunks ) - 1 ) : end( $slots ) + 1 );
+	$remove_slots = array_slice( $slots, $position, $remove );
+	foreach ( array_reverse( $remove_slots ) as $slot ) {
+		array_splice( $chunks, $slot, 1 );
+	}
+	if ( ! empty( $insert ) ) {
+		array_splice( $chunks, $insertion_offset, 0, array_fill( 0, count( $insert ), null ) );
+	}
+	array_splice( $children, $position, $remove, $insert );
+	$parent['inner_blocks']  = array_values( $children );
+	$parent['inner_content'] = array_values( $chunks );
+	$parent['inner_html']    = implode( '', array_filter( $chunks, 'is_string' ) );
+	return $parent;
+}
+
+/**
  * Mutate a normalized block tree by path.
  *
  * @param array<int,array<string,mixed>> $blocks Normalized blocks.
@@ -114,6 +160,13 @@ function mcp_abilities_gutenberg_mutate_blocks_at_path( array $blocks, array $pa
 		return $mutated_inner;
 	}
 
+	if ( count( $mutated_inner ) < count( $inner_blocks ) ) {
+		$parent = mcp_abilities_gutenberg_splice_inner_blocks( $blocks[ $index ], (int) $path[0], 1, array() );
+		if ( is_wp_error( $parent ) ) {
+			return $parent;
+		}
+		$blocks[ $index ] = $parent;
+	}
 	$blocks[ $index ]['inner_blocks'] = $mutated_inner;
 	return $blocks;
 }
@@ -138,11 +191,7 @@ function mcp_abilities_gutenberg_insert_block_at_path( array $blocks, array $par
 		$blocks,
 		$parent_path,
 		static function ( array $parent_block ) use ( $block, $position ) {
-			$inner    = isset( $parent_block['inner_blocks'] ) && is_array( $parent_block['inner_blocks'] ) ? $parent_block['inner_blocks'] : array();
-			$position = max( 0, min( $position, count( $inner ) ) );
-			array_splice( $inner, $position, 0, array( $block ) );
-			$parent_block['inner_blocks'] = array_values( $inner );
-			return $parent_block;
+			return mcp_abilities_gutenberg_splice_inner_blocks( $parent_block, $position, 0, array( $block ) );
 		}
 	);
 }
@@ -297,7 +346,8 @@ function mcp_abilities_gutenberg_mutate_block_tree( array $input ) {
 					if ( empty( $input['block'] ) || ! is_array( $input['block'] ) ) {
 						return new WP_Error( 'mcp_gutenberg_missing_block', 'block is required for replace-block.' );
 					}
-					return mcp_abilities_gutenberg_normalize_block( mcp_abilities_gutenberg_denormalize_block( $input['block'] ) );
+					$replacement = mcp_abilities_gutenberg_denormalize_block( $input['block'] );
+					return is_wp_error( $replacement ) ? $replacement : mcp_abilities_gutenberg_normalize_block( $replacement );
 
 				case 'remove-block':
 					return null;
@@ -429,24 +479,14 @@ function mcp_abilities_gutenberg_insert_inner_block( array $input ) {
 		return new WP_Error( 'mcp_gutenberg_missing_block', 'block is required.' );
 	}
 
-	$normalized   = mcp_abilities_gutenberg_normalize_blocks( $blocks );
-	$insert_block = mcp_abilities_gutenberg_normalize_block( mcp_abilities_gutenberg_denormalize_block( $input['block'] ) );
-	$position     = isset( $input['position'] ) ? max( 0, (int) $input['position'] ) : -1;
-
-	$mutated = mcp_abilities_gutenberg_mutate_blocks_at_path(
-		$normalized,
-		$path,
-		static function ( array $block ) use ( $insert_block, $position ) {
-			$inner = isset( $block['inner_blocks'] ) && is_array( $block['inner_blocks'] ) ? $block['inner_blocks'] : array();
-			if ( $position < 0 || $position >= count( $inner ) ) {
-				$inner[] = $insert_block;
-			} else {
-				array_splice( $inner, $position, 0, array( $insert_block ) );
-			}
-			$block['inner_blocks'] = array_values( $inner );
-			return $block;
-		}
-	);
+	$normalized = mcp_abilities_gutenberg_normalize_blocks( $blocks );
+	$converted  = mcp_abilities_gutenberg_denormalize_block( $input['block'] );
+	if ( is_wp_error( $converted ) ) {
+		return $converted;
+	}
+	$insert_block = mcp_abilities_gutenberg_normalize_block( $converted );
+	$position     = isset( $input['position'] ) ? max( 0, (int) $input['position'] ) : PHP_INT_MAX;
+	$mutated      = mcp_abilities_gutenberg_insert_block_at_path( $normalized, $path, $insert_block, $position );
 
 	if ( is_wp_error( $mutated ) ) {
 		return $mutated;
@@ -493,7 +533,7 @@ function mcp_abilities_gutenberg_duplicate_block( array $input ) {
 	$parent_path = $path;
 	$index       = array_pop( $parent_path );
 	$position    = isset( $input['position'] ) ? max( 0, (int) $input['position'] ) : ( (int) $index + 1 );
-	$duplicate   = mcp_abilities_gutenberg_normalize_block( mcp_abilities_gutenberg_denormalize_block( $target ) );
+	$duplicate   = $target;
 	$mutated     = mcp_abilities_gutenberg_insert_block_at_path( $normalized, $parent_path, $duplicate, $position );
 
 	if ( is_wp_error( $mutated ) ) {
@@ -538,6 +578,22 @@ function mcp_abilities_gutenberg_move_block( array $input ) {
 	}
 
 	$normalized = mcp_abilities_gutenberg_normalize_blocks( $blocks );
+	if ( array_slice( $target_path, 0, count( $from_path ) ) === $from_path ) {
+		return new WP_Error( 'mcp_gutenberg_invalid_move', 'A block cannot be moved into itself or its descendants.' );
+	}
+	if ( ! empty( $target_path ) ) {
+		$destination = mcp_abilities_gutenberg_get_block_by_path( $normalized, $target_path );
+		if ( is_wp_error( $destination ) ) {
+			return $destination;
+		}
+	}
+	$resolved_target_path = $target_path;
+	$source_parent       = $from_path;
+	$source_index        = array_pop( $source_parent );
+	$depth               = count( $source_parent );
+	if ( count( $target_path ) > $depth && array_slice( $target_path, 0, $depth ) === $source_parent && $target_path[ $depth ] > $source_index ) {
+		$resolved_target_path[ $depth ]--;
+	}
 	$extracted  = mcp_abilities_gutenberg_extract_block_at_path( $normalized, $from_path );
 	if ( is_wp_error( $extracted ) ) {
 		return $extracted;
@@ -546,7 +602,7 @@ function mcp_abilities_gutenberg_move_block( array $input ) {
 	$position = isset( $input['position'] ) ? max( 0, (int) $input['position'] ) : PHP_INT_MAX;
 	$mutated  = mcp_abilities_gutenberg_insert_block_at_path(
 		$extracted['blocks'],
-		$target_path,
+		$resolved_target_path,
 		$extracted['block'],
 		$position
 	);
@@ -679,17 +735,40 @@ function mcp_abilities_gutenberg_normalize_heading_levels( array $input ) {
 			$name = isset( $node['block_name'] ) ? (string) $node['block_name'] : '';
 			if ( 'core/heading' === $name ) {
 				$current++;
+				$level = max( 1, min( 6, $current ) );
+				$old_html = (string) ( $node['inner_html'] ?? '' );
+				$new_html = preg_replace_callback(
+					'/^(\s*)<h([1-6])\b([^>]*)>(.*)<\/h\2>(\s*)$/is',
+					static function ( array $match ) use ( $level ): string {
+						return $match[1] . '<h' . $level . $match[3] . '>' . $match[4] . '</h' . $level . '>' . $match[5];
+					},
+					$old_html,
+					1,
+					$replaced
+				);
+				if ( 1 !== $replaced || ! empty( $node['inner_blocks'] ) ) {
+					return new WP_Error( 'mcp_gutenberg_invalid_heading_markup', 'A core heading must contain one saved heading element before its level can be changed.' );
+				}
 				$nodes[ $index ]['attrs'] = is_array( $node['attrs'] ?? null ) ? $node['attrs'] : array();
-				$nodes[ $index ]['attrs']['level'] = max( 1, min( 6, $current ) );
+				$nodes[ $index ]['attrs']['level'] = $level;
+				$nodes[ $index ]['inner_html'] = $new_html;
+				$nodes[ $index ]['inner_content'] = array( $new_html );
 			}
 			if ( ! empty( $node['inner_blocks'] ) && is_array( $node['inner_blocks'] ) ) {
-				$nodes[ $index ]['inner_blocks'] = $walker( $node['inner_blocks'] );
+				$children = $walker( $node['inner_blocks'] );
+				if ( is_wp_error( $children ) ) {
+					return $children;
+				}
+				$nodes[ $index ]['inner_blocks'] = $children;
 			}
 		}
 		return $nodes;
 	};
 
 	$mutated = $walker( $normalized );
+	if ( is_wp_error( $mutated ) ) {
+		return $mutated;
+	}
 	$denormalized = mcp_abilities_gutenberg_denormalize_blocks( $mutated );
 	if ( is_wp_error( $denormalized ) ) {
 		return $denormalized;

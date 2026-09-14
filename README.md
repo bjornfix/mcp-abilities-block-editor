@@ -1,115 +1,73 @@
 # MCP Abilities - Block Editor
 
-WordPress block-editor abilities for MCP. Parse, validate, inspect, generate, and update Gutenberg content safely.
+Move a registration form below an event programme, reuse a contact section, or inspect the pages that use a shared pattern. This plugin gives an authenticated MCP client 67 WordPress abilities for working with blocks, patterns and Site Editor objects.
 
-[![GitHub release](https://badgen.net/github/release/bjornfix/mcp-abilities-block-editor/stable)](https://github.com/bjornfix/mcp-abilities-block-editor/releases)
-[![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](https://www.gnu.org/licenses/gpl-2.0)
-[![WordPress](https://img.shields.io/badge/WordPress-6.9%2B-blue.svg)](https://wordpress.org)
-[![PHP](https://img.shields.io/badge/PHP-8.0%2B-purple.svg)](https://php.net)
+[![Release](https://img.shields.io/badge/version-0.20.36-blue)](https://downloads.devenia.com/mcp-abilities-block-editor.zip)
+[![License](https://img.shields.io/badge/license-GPLv2%2B-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
+[![WordPress](https://img.shields.io/badge/WordPress-6.9%2B-blue)](https://wordpress.org/)
+[![PHP](https://img.shields.io/badge/PHP-8.0%2B-purple)](https://www.php.net/)
 
 **Tested up to:** 7.1
-**Stable tag:** 0.20.35
+**Stable tag:** 0.20.36
 **License:** GPLv2 or later
-**License URI:** https://www.gnu.org/licenses/gpl-2.0.html
+**Tags:** mcp, gutenberg, block-editor, blocks, automation
 
 ## What It Does
 
-WordPress block-editor abilities for MCP. Parse, validate, inspect, generate, and update Gutenberg content safely.
+The agent can inspect the active theme, available blocks and registered patterns before composing content. It can read a page as a nested block tree, change that tree, and save the resulting document through WordPress.
 
-The plugin covers four complete jobs: authoring-context inspection, structured generation and quality checks, Site Editor object management, and safe nested block-tree mutation. WordPress remains the authority for object permissions and stored block documents.
+The same interface covers synced patterns, block-theme templates, template parts and navigation entities. Usage lookups help identify where a shared object is referenced before it is changed.
 
-[Download the stable plugin ZIP](https://downloads.devenia.com/mcp-abilities-block-editor.zip)
-
-This plugin is part of the MCP abilities ecosystem. It gives an MCP-capable agent a focused, authenticated way to work with Block Editor work inside WordPress through MCP.
-
-**Example:** "Handle this WordPress maintenance task directly." - The agent can inspect the site, call the relevant ability, and return the result without making the human click through wp-admin for every step.
+Generation abilities return proposed sections or pages. Creation and update abilities write WordPress objects. Validation, copy and design checks return findings for review; they do not establish that a page looks right or gives sound advice.
 
 ## The Real Workflow
 
-In practice, the human should not have to memorize every ability name.
+1. Identify the exact page and the requested change.
+2. Read its current blocks, theme context and relevant patterns.
+3. Inspect references before changing a shared object.
+4. Build the proposed content and check its structure.
+5. Save through the relevant write ability with the intended status.
+6. Check the saved page in the editor and at its published or preview URL, including mobile layout.
 
-The normal pattern is:
-
-1. install the base MCP stack
-2. install only the add-ons the site actually needs
-3. let the agent discover the available abilities
-4. give the agent a clear task with boundaries
-5. verify the result in WordPress
-
-The human's job is mostly to describe the goal.
-The agent's job is to figure out the mechanics.
+For example: “On the event page, move the registration section below the programme. Keep the form fields and review the result.” The agent still needs to identify the section and inspect the current tree before choosing its block paths.
 
 ## Why This Feels Different
 
-Most WordPress automation still leaves the repetitive part to the human.
+The agent works with the site's registered blocks and WordPress objects. A paragraph inside a group remains part of that group. A synced pattern remains a shared WordPress object whose changes can affect multiple pages.
 
-This plugin is different because the agent can act inside the site through a narrow, authenticated ability surface:
-
-- inspect current site state before changing anything
-- run the specific action needed for the task
-- return structured results that are easy to verify
-- keep the workflow inside WordPress instead of a separate checklist
-
-That changes the experience from:
-
-- `Here is what you should do in wp-admin`
-
-to:
-
-- `Tell the agent what needs doing, and let it carry out the work`
+The plugin runs its core operations in WordPress with PHP. It does not require a hosted validation service or a browser runtime on the WordPress server. Your MCP client supplies the agent connection; normal human editing remains available.
 
 ## Before vs After
 
-### Before
-
-- ask the AI what to do
-- copy the answer into WordPress by hand
-- click through wp-admin for the repetitive bits
-- postpone maintenance because the task is tedious
-
-### After
-
-- tell the agent what needs doing
-- let it inspect the relevant WordPress state
-- let it run the targeted ability
-- verify the result and move on
+| Task | Manual work | With the plugin |
+|---|---|---|
+| Reorder a nested section | Find the section in List View and move it | Read the tree and move the identified block |
+| Update a shared contact section | Locate the synced pattern and inspect references | Find its usage, then update the shared object |
+| Start from an existing design | Find a suitable pattern and insert it | Discover registered patterns and create content from one |
+| Review a proposed page | Inspect structure, links and appearance | Use structured findings alongside editor and browser review |
 
 ## Who It Is For
 
-This is a good fit for:
+Editors and developers who use an MCP client to maintain WordPress block content. It is useful when the work includes repeated page changes or shared patterns. Template and template-part operations depend on the site's Site Editor support.
 
-- agencies managing WordPress sites with AI-assisted maintenance
-- operators who want agents to do real WordPress work instead of producing instructions
-- teams already using MCP Expose Abilities
-- sites where this WordPress area is updated often enough to deserve automation
+## Requirements
 
-It is especially useful when the manual version is repetitive enough that important maintenance gets delayed.
+- WordPress 6.9 or newer, with its built-in Abilities API.
+- PHP 8.0 or newer.
+- The official WordPress MCP Adapter for access from an MCP client.
+- An authenticated WordPress user with the capabilities required by each operation.
+
+MCP Expose Abilities is an optional companion for exposure policy. It is not required by this plugin's bootstrap. Third-party blocks remain dependent on their owning plugins.
 
 ## Documentation
 
-Start with the main plugin page and base stack documentation:
-
-- [MCP Expose Abilities](https://devenia.com/plugins/mcp-expose-abilities/)
 - [Plugin page](https://devenia.com/plugins/mcp-abilities-block-editor/)
-- [Getting Started](https://github.com/bjornfix/mcp-expose-abilities/wiki/Getting-Started)
-- [Install Order and Dependencies](https://github.com/bjornfix/mcp-expose-abilities/wiki/Install-Order-and-Dependencies)
-
-If you are using an AI agent, the simplest instruction is often just:
-
-- `Read https://github.com/bjornfix/mcp-expose-abilities and figure out the stack before making changes.`
+- [WordPress Abilities API](https://developer.wordpress.org/apis/abilities-api/)
+- [Dependency details](DEPENDENCIES.md)
 
 ## Start Here
 
-If you are new to the stack, use this order:
-
-1. Install **Abilities API**.
-2. Install **MCP Adapter**.
-3. Install **MCP Expose Abilities**.
-4. Install **MCP Abilities - Block Editor**.
-5. Confirm the new abilities appear in discovery.
-6. Give the agent a clear task that uses this add-on.
-
-If you skip base-stack verification and start with add-ons immediately, troubleshooting gets harder than it needs to be.
+Connect the MCP client to the site's configured adapter and discover the `gutenberg/*` abilities. Begin with `gutenberg/get-theme-context`, `gutenberg/list-patterns` and `gutenberg/get-post-blocks`. Confirm the post ID before writing.
 
 ## Abilities (67)
 
@@ -180,263 +138,96 @@ If you skip base-stack verification and start with add-ons immediately, troubles
 | `gutenberg/replace-block-text` | Replace text content inside matching blocks |
 | `gutenberg/get-block-bindings` | Inspect Gutenberg block bindings |
 | `gutenberg/set-block-bindings` | Update Gutenberg block bindings |
-| `gutenberg/normalize-heading-levels` | Normalize heading hierarchy |
+| `gutenberg/normalize-heading-levels` | Assign successive heading levels, capped at H6 |
 | `gutenberg/update-post-blocks` | Save structured Gutenberg blocks back to a post |
 
 ## Usage Examples
 
-### Get block guidance for a content scenario
+These objects show an ability name and its parameters. Use the calling envelope required by your MCP client and adapter.
 
-```json
-{
-  "ability_name": "gutenberg/block-guidance",
-  "parameters": {
-    "scenario": "hero section for a local service page"
-  }
-}
-```
-
-### Generate a section
+### Generate a section without saving it
 
 ```json
 {
   "ability_name": "gutenberg/generate-section",
   "parameters": {
-    "recipe": "pricing",
-    "business_name": "Example Studio",
-    "tone": "clear and commercially sharp"
+    "section": "feature-list",
+    "title": "What your workshop includes",
+    "body": "Bring a draft and work through it with the group.",
+    "items": ["A guided review", "Time to revise", "A final checklist"]
   }
 }
 ```
 
-### Evaluate design before saving
+### Read the current page
 
 ```json
 {
-  "ability_name": "gutenberg/evaluate-design",
-  "parameters": {
-    "post_id": 231
-  }
+  "ability_name": "gutenberg/get-post-blocks",
+  "parameters": {"post_id": 123}
 }
 ```
 
-### Update a page from structured blocks
+### Save a complete document as a draft
+
+This replaces the document's block content. On an existing page, first read the full tree and include every block that must be retained.
 
 ```json
 {
   "ability_name": "gutenberg/update-post-blocks",
   "parameters": {
-    "id": 123,
-    "blocks": [
-      {
-        "block_name": "core/paragraph",
-        "attrs": {},
-        "inner_blocks": [],
-        "inner_html": "<p>Hello world</p>",
-        "inner_content": ["<p>Hello world</p>"]
-      }
-    ]
+    "post_id": 123,
+    "status": "draft",
+    "blocks": [{
+      "block_name": "core/paragraph",
+      "attrs": {},
+      "inner_blocks": [],
+      "inner_html": "<p>Registration opens on Monday.</p>",
+      "inner_content": ["<p>Registration opens on Monday.</p>"]
+    }]
   }
 }
 ```
 
-## Notes
+## Safety and Ownership
 
-- This plugin is Gutenberg-specific and intentionally does not duplicate generic `content/*` or `media/*` abilities from the core plugin.
-- It is designed to keep Gutenberg content as structured data instead of brittle HTML strings.
-- `gutenberg/evaluate-design` reports static block/markup findings and always returns `visual_review_required=true`; computed layout, optical balance, responsive flow, and color schemes require a rendered browser review.
-- Design providers can append external stylesheet entries through `mcp_block_editor_design_context`; the evaluator uses their actual CSS without learning provider-specific classes.
-- `gutenberg/evaluate-copy` and `gutenberg/evaluate-render-context` catch copy and wrapper-context defects before publishing.
-- `gutenberg/validate-content` now includes mutation guardrails for static-block edits and layout-risk style detection.
-- Block-document writes expose neutral preflight and protected-marker filters so a site plugin can add policy without coupling this public plugin to that site.
-- `gutenberg/evaluate-render-context` inspects the rendered page wrapper around `.entry-content` or `.page-content` so wrapper-induced problems can be surfaced even when the block markup itself is valid.
+WordPress permissions apply to writes. Post and page operations check the target object and publication capability where applicable. Site Editor writes require `edit_theme_options`. Editing a synced pattern can change every place that references it; inspect usage first.
 
-## Changelog
+Block transforms return proposed content. They do not save it. Pass the reviewed result to the appropriate write ability. Block paths are zero-based and refer to the input tree. For `move-block`, the destination parent is resolved against that original tree; `position` is the insertion index after removal, and omission appends.
 
-### 0.20.35
+Saved static blocks need matching attributes and HTML. Preserve the complete `inner_content` array, with one null slot per child. Mismatched slots are rejected. `wrap-in-group` creates a plain group and accepts `layout` attributes only; use an editor-authored block or pattern for styles that need different saved HTML.
 
-- Remove unused media and design-analysis helpers.
-- Detect FAQ schema from content and rendered HTML instead of a specific block provider.
-- Use provider-neutral ability descriptions and validation examples.
+`normalize-heading-levels` assigns successive levels in document order from `start_level`, capped at H6. It does not infer the semantic outline. Review the intended heading relationships before using it.
 
-### 0.20.34
+Structural validation and design/copy heuristics have limits. `evaluate-design` requires a rendered visual review; it cannot prove responsive appearance. Site plugins may add policy through `mcp_content_write_preflight` and style context through `mcp_block_editor_design_context`. These integrations are optional and do not intercept ordinary native WordPress saves.
 
-- Ignore standard domain acronyms such as WPML, FINRA, EMDR, and YMYL in the shouty-copy check.
+## Installation
 
-### 0.20.33
+1. Confirm the requirements and install the official WordPress MCP Adapter.
+2. Download the [stable plugin ZIP](https://downloads.devenia.com/mcp-abilities-block-editor.zip).
+3. In WordPress, open Plugins → Add New Plugin → Upload Plugin. Install and activate the ZIP.
+4. Authenticate the MCP client and verify ability discovery.
+5. Read a page before attempting a write.
 
-- Ignore the standard ERISA acronym in the shouty-copy check.
+## Recent Changes
 
-### 0.20.32
+### 0.20.36
 
-- Keep block and list-item boundaries in copy evaluation so separate fragments cannot become one false long sentence.
+- Preserve parent HTML and child slots during insertion, duplication, removal and moves.
+- Resolve move destinations before removing the source; reject moves into the source or its descendants.
+- Update saved heading tags together with heading attributes and report invalid nested headings.
+- Create the native wrapper when grouping blocks and reject attributes that require different saved markup.
+- Reject mismatched child slots instead of silently discarding HTML.
 
-### 0.20.31
-
-- Ignore standard technical acronyms such as HTTP and HTTPS in the shouty-copy check.
-
-### 0.20.30
-
-- Treat headings as sentence boundaries during copy evaluation so short headings are not counted as part of the following sentence.
-
-### 0.20.29
-
-- Preserve boundaries between adjacent block-level elements during copy evaluation so sentence-length checks do not report false positives.
-
-### 0.20.28
-
-- Avoid false positives for valid quoted HTML attributes while keeping the malformed translated-markup guard at the Gutenberg write boundary.
-
-### 0.20.27
-
-- Block malformed translated HTML at the canonical Gutenberg validity and write Interface before it can be persisted.
-
-### 0.20.26
-- Adds a provider-neutral design-context filter for external stylesheets.
-- Blocks static design acceptance when a section lead uses the same contained surface as repeated item siblings.
-
-### 0.20.25
-- Confirms compatibility metadata through WordPress 7.1.
-- Recognizes semantic headings, button-style links, and media from the saved HTML contract of any block provider.
-- Marks static design evaluation as insufficient for visual approval and requires a rendered browser review.
-- Routes every block-document write through the canonical neutral Content Write Gate.
-
-### 0.20.24
-- Adds neutral site-policy seams for block-document write preflight and protected design markers.
-- Removes the site-specific editorial validator and ability from this public plugin; site policy now belongs in the site's private adapter.
-
-### 0.20.23
-- Recognizes semantic headings from registered blocks during content validation and keeps static-markup mutation guidance in the structured guardrail field instead of emitting a page warning.
-
-### 0.20.22
-- Improved FAQ schema detection inside nested Gutenberg container layouts.
-
-### 0.20.21
-- Refined Gutenberg design evaluation for FAQ content and normal three-card support rows with moderate copy.
-
-### 0.20.20
-- Routes source-design update preflight through a registered site-policy filter so the site adapter owns its contract.
-
-### 0.20.19
-- Fixed `gutenberg/update-post-blocks` so registered source-design repairs are preflighted against proposed content before save.
-
-### 0.20.18
-- Added an early site-policy source-design adapter; superseded by the neutral public seams in 0.20.24.
-
-### 0.20.17
-- Added an early site-specific editorial validator; removed from the public plugin in 0.20.24.
-
-### 0.20.16
-- Fixed no-argument Gutenberg abilities so MCP adapters that send empty input as an empty PHP array can still call style-guide, pattern, and site-editor inspection tools.
-
-### 0.20.15
-- Lowered the minimum WordPress metadata back to 6.9 while keeping 7.0 as the tested version.
-- Made generated landing pages and reusable sections theme-neutral by removing bakery-specific copy, hardcoded gradient identity, and block-level typography overrides.
-- Added small generation helpers for buttons and lists so generated markup has better locality and is easier to audit.
-
-### 0.20.14
-- Improved ability error responses so WordPress error codes, issue lists, and structured error data are preserved instead of returning message-only failures.
-- Improved all ability output schemas so they include the shared error fields used by Gutenberg write and generation gates.
-- Hardened site-editor template, template-part, and navigation write abilities so they require `edit_theme_options` at the ability permission layer.
-
-### 0.20.13
-- Refactored the block-editor implementation into focused include modules for core block handling, catalogs/site editor data, content analysis, block mutations, generation, and ability registration. No MCP ability names changed.
-- Added write and generator gates that reject invalid Gutenberg block syntax before saving or returning generated content, with concrete issue details.
-- Hardened site-editor template and navigation writes so they require the WordPress `edit_theme_options` capability.
-
-### 0.20.12
-- Fixed: `gutenberg/audit-content` no longer flags `core/buttons` wrapper blocks as missing links, avoiding false `button_without_link` warnings during valid button-group layouts
-
-### 0.20.11
-- Shared one editor-safe save pipeline across Gutenberg write paths for content preparation, layout validation, design-markup protection, persistence, and response formatting
-- Reused the same write safety checks for page, template, navigation, synced-pattern, and post block updates
-
-### 0.20.10
-- Normalized legacy `core/list` markup into current `core/list-item` inner blocks before MCP writes, preventing WordPress 7.0 editor-invalid list blocks
-- Repaired `core/button` border-class mismatches and URL attributes that lost JSON unicode escaping during transport before saving content
-- Added editor-compatibility reporting to `gutenberg/validate-content` for issues PHP round-trips can miss
-
-### 0.20.9
-- Fixed broad Gutenberg content replacement paths so they block accidental removal of existing guarded design markup unless explicitly overridden
-
-### 0.20.8
-- Fixed zero-parameter ability schemas so MCP Adapter 0.4.x clients do not receive invalid `properties: []` JSON
-
-### 0.20.7
-- Refined `support_module_cramp_risk` so clearly stacked/list-based proof groups are not treated like cramped horizontal strips
-- Reinforced the calmer vertical proof-list fallback when support copy is too substantial for equal-width strip modules
-
-### 0.20.6
-- Tightened `alignfull_breakout_risk` so custom page-level width systems with multiple `alignfull` sections now fail unless the content explicitly neutralizes Gutenberg breakout margins
-- Expanded block guidance so AI clients know to neutralize `alignfull` or switch to non-breakout full-width wrappers when a page introduces its own shell sizing
-
-### 0.20.4
-- Added `faq_schema_missing_risk` so the design evaluator can fail visually real FAQ sections that still lack matching FAQ schema
-- Expanded block guidance and design-fix suggestions so AI clients preserve a good FAQ layout and add matching `FAQPage` JSON-LD underneath it instead of flattening the design
-
-### 0.20.3
-- Fixed support-row cramp evaluation so distinct Gutenberg rows no longer collapse into one generic selector
-
-### 0.20.2
-- Added `support_module_cramp_risk` so the evaluator can flag process rows, proof strips, and similar support modules that still feel too narrow
-
-### 0.20.1
-- Parsed width and max-width declarations inside CSS functions like `min(...)`, so shell measures count as real page-width anchors during design evaluation
-
-### 0.20.0
-- Taught design evaluation to recognize generic shell/container/wrapper selectors as real page-width anchors, so underused inner text lanes are measured against the actual shell instead of being ignored
-
-### 0.19.9
-- Added `fullwidth_section_seam_gap_risk` so `gutenberg/evaluate-design` can flag seams between adjacent full-width sections that should visually touch
-
-### 0.19.8
-- Added `followup_cluster_detachment_risk` so `gutenberg/evaluate-design` can flag proof rows or support clusters that drift too far below the selling moment they belong to
-
-### 0.19.7
-- Expanded non-interactive proof guidance so visually prominent proof rows are expected to carry useful supporting lines instead of bare label chips
-
-### 0.19.6
-- Added `noninteractive_control_affordance_risk` so `gutenberg/evaluate-design` can flag inert labels or proof chips that are styled like clickable controls
-
-### 0.19.5
-- Expanded `internal_measure_mismatch` so widened sections can still fail when nested container rows quietly stay on a narrower usable measure
-
-### 0.19.4
-- Expanded editorial split-layout guidance so AI clients are nudged to center visibly shorter support columns and use full-height structural dividers
-
-### 0.19.3
-- Expanded `gutenberg/evaluate-design` with `internal_measure_mismatch`
-- Added `subtle_tilt_ambiguity`
-- Added `repeated_object_treatment_inconsistency`
-
-### 0.19.1
-- Made `evaluate-render-context` and other editable-post helpers work reliably from WP-CLI validation runs by binding to the first administrator when CLI is running without a current user
-
-### 0.19.0
-- Added `spacing_rhythm_drift` so the design layer can flag pages whose top-level Gutenberg sections use too many unrelated spacer heights, paddings, or margins
-
-### 0.18.9
-- Added `row_treatment_inconsistency` so the design layer can catch repeated rows where one sibling becomes a stray boxed/card-like module while the others stay open
-
-### 0.18.8
-- Tightened `card_monotony_risk` so the design layer can flag page-wide overuse of boxed section treatments
-
-### 0.18.7
-- Added `card_monotony_risk` so the design layer can flag when too many sections fall back to the same rounded-box/card treatment
-
-### 0.18.6
-- Expanded the design layer to flag design-token sprawl when a page uses too many different border-radius or shadow treatments
-
-### 0.18.5
-- Added `gutenberg/suggest-design-fixes` so design issues now come back with concrete remediation guidance instead of only scores and warnings
+Earlier changes are listed in [readme.txt](readme.txt).
 
 ## Contributing
 
-PRs welcome. Keep changes focused on the plugin's WordPress ability surface and preserve authenticated, explicit workflows.
+Keep changes focused on WordPress block operations. Include a reproducible example and verify the affected public ability. Preserve native editing and keep provider integrations optional.
 
 ## License
 
-GPL-2.0+
+[GNU General Public License v2 or later](https://www.gnu.org/licenses/gpl-2.0.html).
 
 ## Author
 
@@ -444,18 +235,5 @@ GPL-2.0+
 
 ## Links
 
-- [Plugin Page](https://devenia.com/plugins/mcp-expose-abilities/#add-ons)
-- [MCP Expose Abilities](https://devenia.com/plugins/mcp-expose-abilities/)
-- [GitHub Releases](https://github.com/bjornfix/mcp-abilities-block-editor/releases)
-
-## Star and Share
-
-If this plugin saves you time or makes WordPress maintenance easier to verify, please:
-
-- star the repo
-- share it with people running WordPress sites
-- point them to the main plugin page so they can see what the ecosystem can actually do
-
-Why do it?
-
-Because agent-friendly open WordPress tooling helps more of the boring but important work get done.
+- [Plugin page](https://devenia.com/plugins/mcp-abilities-block-editor/)
+- [Stable download](https://downloads.devenia.com/mcp-abilities-block-editor.zip)

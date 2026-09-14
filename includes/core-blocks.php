@@ -77,9 +77,9 @@ function mcp_abilities_gutenberg_normalize_blocks( array $blocks ): array {
  * Convert a normalized MCP block tree back into WordPress block format.
  *
  * @param array $block Input block.
- * @return array<string,mixed>
+ * @return array<string,mixed>|WP_Error
  */
-function mcp_abilities_gutenberg_denormalize_block( array $block ): array {
+function mcp_abilities_gutenberg_denormalize_block( array $block ) {
 	$block_name = '';
 	if ( isset( $block['block_name'] ) && is_string( $block['block_name'] ) ) {
 		$block_name = $block['block_name'];
@@ -108,9 +108,14 @@ function mcp_abilities_gutenberg_denormalize_block( array $block ): array {
 
 	$inner_blocks = array();
 	foreach ( $inner_blocks_input as $inner_block ) {
-		if ( is_array( $inner_block ) ) {
-			$inner_blocks[] = mcp_abilities_gutenberg_denormalize_block( $inner_block );
+		if ( ! is_array( $inner_block ) ) {
+			return new WP_Error( 'mcp_gutenberg_invalid_block', 'Each inner block must be an object/array.' );
 		}
+		$child = mcp_abilities_gutenberg_denormalize_block( $inner_block );
+		if ( is_wp_error( $child ) ) {
+			return $child;
+		}
+		$inner_blocks[] = $child;
 	}
 
 	$inner_content_input = array();
@@ -125,39 +130,20 @@ function mcp_abilities_gutenberg_denormalize_block( array $block ): array {
 		$inner_content[] = is_null( $item ) ? null : (string) $item;
 	}
 
-	if ( ! empty( $inner_blocks ) ) {
-		$null_count = 0;
-		foreach ( $inner_content as $item ) {
-			if ( null === $item ) {
-				$null_count++;
-			}
-		}
-
-		if ( $null_count !== count( $inner_blocks ) ) {
-			$wrappers = array_values(
-				array_filter(
-					$inner_content,
-					static function ( $item ): bool {
-						return is_string( $item ) && '' !== $item;
-					}
-				)
-			);
-
-			if ( count( $wrappers ) >= 2 ) {
-				$inner_content = array_merge(
-					array( (string) $wrappers[0] ),
-					array_fill( 0, count( $inner_blocks ), null ),
-					array( (string) $wrappers[ count( $wrappers ) - 1 ] )
-				);
-			} elseif ( 1 === count( $wrappers ) ) {
-				$inner_content = array_merge(
-					array( (string) $wrappers[0] ),
-					array_fill( 0, count( $inner_blocks ), null )
-				);
-			} else {
-				$inner_content = array_fill( 0, count( $inner_blocks ), null );
-			}
-		}
+	// A content-free dynamic container can declare only its children. Saved
+	// HTML, however, must retain its exact child slots; never infer wrappers.
+	if ( empty( $inner_content ) && '' === $inner_html ) {
+		$inner_content = array_fill( 0, count( $inner_blocks ), null );
+	} elseif ( empty( $inner_content ) && empty( $inner_blocks ) ) {
+		$inner_content = array( $inner_html );
+	}
+	$null_count = count( array_filter( $inner_content, 'is_null' ) );
+	if ( $null_count !== count( $inner_blocks ) ) {
+		return new WP_Error(
+			'mcp_gutenberg_child_slot_mismatch',
+			'Block inner_content must contain one null slot for each inner block; preserve every surrounding HTML fragment.',
+			array( 'block_name' => $block_name, 'child_count' => count( $inner_blocks ), 'slot_count' => $null_count )
+		);
 	}
 
 	return array(
@@ -186,7 +172,11 @@ function mcp_abilities_gutenberg_denormalize_blocks( $blocks ) {
 			return new WP_Error( 'mcp_gutenberg_invalid_block', sprintf( 'Block at index %d must be an object/array.', (int) $index ) );
 		}
 
-		$normalized[] = mcp_abilities_gutenberg_denormalize_block( $block );
+		$converted = mcp_abilities_gutenberg_denormalize_block( $block );
+		if ( is_wp_error( $converted ) ) {
+			return $converted;
+		}
+		$normalized[] = $converted;
 	}
 
 	return $normalized;

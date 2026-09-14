@@ -2838,7 +2838,7 @@ function mcp_abilities_gutenberg_register_abilities(): void {
 					),
 					'attrs' => array(
 						'type'        => 'object',
-						'description' => 'Optional group attributes for wrap-in-group.',
+						'description' => 'Optional group attributes for wrap-in-group; only layout is supported. Use an editor-authored block or pattern for other attributes.',
 					),
 				),
 				'additionalProperties' => false,
@@ -3241,7 +3241,7 @@ function mcp_abilities_gutenberg_register_abilities(): void {
 					),
 					'to_parent_path' => array(
 						'type'        => 'array',
-						'description' => 'Destination parent path; use [] for the root block list.',
+						'description' => 'Destination parent path in the original input tree; use [] for the root block list.',
 						'items'       => array( 'type' => 'integer' ),
 					),
 					'blocks' => array(
@@ -3250,7 +3250,7 @@ function mcp_abilities_gutenberg_register_abilities(): void {
 					),
 					'position' => array(
 						'type'        => 'integer',
-						'description' => 'Optional insertion position within the destination children.',
+						'description' => 'Optional insertion position within the destination children after source removal; omission appends.',
 					),
 				),
 				'additionalProperties' => false,

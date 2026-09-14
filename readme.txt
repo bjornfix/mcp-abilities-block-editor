@@ -4,7 +4,7 @@ Tags: mcp, gutenberg, block-editor, blocks, automation
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.20.35
+Stable tag: 0.20.36
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -146,6 +146,14 @@ Download the stable plugin ZIP from https://downloads.devenia.com/mcp-abilities-
 4. Discover the new `gutenberg/*` abilities through your MCP client.
 
 == Changelog ==
+
+= 0.20.36 =
+
+* Preserve parent HTML and child slots during insertion, duplication, removal and moves.
+* Resolve move destinations before source removal and reject moves into the source or its descendants.
+* Update saved heading tags with heading attributes and report invalid nested headings.
+* Supply the native group wrapper; wrap-in-group accepts layout attributes only. Use an editor-authored block or pattern for other styles.
+* Reject mismatched child slots instead of discarding HTML.
 
 = 0.20.35 =
 

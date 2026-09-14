@@ -4377,13 +4377,19 @@ function mcp_abilities_gutenberg_transform_blocks( array $input ) {
 	switch ( $operation ) {
 		case 'wrap-in-group':
 			$attrs = isset( $input['attrs'] ) && is_array( $input['attrs'] ) ? $input['attrs'] : array( 'layout' => array( 'type' => 'constrained' ) );
+			// Layout is applied by WordPress at render time. Other block supports
+			// can change saved markup and require an editor-authored group.
+			if ( array_diff( array_keys( $attrs ), array( 'layout' ) ) ) {
+				return new WP_Error( 'mcp_gutenberg_group_requires_saved_markup', 'wrap-in-group supports layout attributes only. For a styled group, use an editor-authored block or pattern with matching saved HTML.' );
+			}
+			$group_content = array_merge( array( '<div class="wp-block-group">' ), array_fill( 0, count( $normalized ), null ), array( '</div>' ) );
 			$wrapped = array(
 				array(
 					'block_name'    => 'core/group',
 					'attrs'         => $attrs,
 					'inner_blocks'  => $normalized,
-					'inner_html'    => '',
-					'inner_content' => array(),
+					'inner_html'    => '<div class="wp-block-group"></div>',
+					'inner_content' => $group_content,
 				),
 			);
 			$normalized = $wrapped;
@@ -4400,7 +4406,11 @@ function mcp_abilities_gutenberg_transform_blocks( array $input ) {
 			if ( ! $append ) {
 				return new WP_Error( 'mcp_gutenberg_transform_missing_block', 'block is required for append-block.' );
 			}
-			$normalized[] = mcp_abilities_gutenberg_normalize_block( mcp_abilities_gutenberg_denormalize_block( $append ) );
+			$converted = mcp_abilities_gutenberg_denormalize_block( $append );
+			if ( is_wp_error( $converted ) ) {
+				return $converted;
+			}
+			$normalized[] = mcp_abilities_gutenberg_normalize_block( $converted );
 			break;
 
 		case 'prepend-block':
@@ -4408,7 +4418,11 @@ function mcp_abilities_gutenberg_transform_blocks( array $input ) {
 			if ( ! $prepend ) {
 				return new WP_Error( 'mcp_gutenberg_transform_missing_block', 'block is required for prepend-block.' );
 			}
-			array_unshift( $normalized, mcp_abilities_gutenberg_normalize_block( mcp_abilities_gutenberg_denormalize_block( $prepend ) ) );
+			$converted = mcp_abilities_gutenberg_denormalize_block( $prepend );
+			if ( is_wp_error( $converted ) ) {
+				return $converted;
+			}
+			array_unshift( $normalized, mcp_abilities_gutenberg_normalize_block( $converted ) );
 			break;
 
 		case 'replace-block':
@@ -4417,7 +4431,11 @@ function mcp_abilities_gutenberg_transform_blocks( array $input ) {
 			if ( ! $replacement || $index < 0 || $index >= count( $normalized ) ) {
 				return new WP_Error( 'mcp_gutenberg_transform_invalid_replace', 'Valid index and replacement block are required for replace-block.' );
 			}
-			$normalized[ $index ] = mcp_abilities_gutenberg_normalize_block( mcp_abilities_gutenberg_denormalize_block( $replacement ) );
+			$converted = mcp_abilities_gutenberg_denormalize_block( $replacement );
+			if ( is_wp_error( $converted ) ) {
+				return $converted;
+			}
+			$normalized[ $index ] = mcp_abilities_gutenberg_normalize_block( $converted );
 			break;
 
 		case 'remove-block':
