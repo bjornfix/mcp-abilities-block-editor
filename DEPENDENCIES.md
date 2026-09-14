@@ -11,12 +11,12 @@ Page and post persistence requires the bundled local runtime, PHP CLI, Node.js 2
 Run the bundled process under the account that can read the WordPress installation and start sandboxed Chrome. For example, when WordPress is installed at `/srv/wordpress`:
 
 ```sh
-node /srv/wordpress/wp-content/plugins/mcp-abilities-block-editor/runtime/server.mjs /srv/wordpress 8765
+node /srv/wordpress/wp-content/plugins/mcp-abilities-block-editor/runtime/server.mjs /srv/wordpress 8766
 ```
 
 Use the server's process manager to keep it running. The second argument restricts it to that site directory; use the common parent only when intentionally serving several WordPress installations. The process listens on `127.0.0.1` only. Keep the bundled runtime current when updating the plugin.
 
-WordPress uses `http://127.0.0.1:8765/validate` by default. Set `MCP_GUTENBERG_VALIDATION_URL` in WordPress configuration when using another local port. The endpoint must remain the loopback `/validate` operation. Requests use WordPress's existing auth salt to authenticate the writer; no additional password or account is needed.
+WordPress uses `http://127.0.0.1:8766/validate` by default. Set `MCP_GUTENBERG_VALIDATION_URL` in WordPress configuration when using another local port. The endpoint must remain the loopback `/validate` operation. Requests use WordPress's existing auth salt to authenticate the writer; no additional password or account is needed.
 
 The runtime uses `php` from its executable search path. Set its `MCP_GUTENBERG_PHP_BINARY` environment variable when another PHP CLI binary is required. Set `MCP_GUTENBERG_CHROME_BINARY` in WordPress configuration when Chrome is not available as `google-chrome`.
 

@@ -67,7 +67,7 @@ final class MCP_Abilities_Gutenberg_Native_Validation {
 		$syntax = has_blocks( $content ) ? mcp_abilities_gutenberg_assert_valid_gutenberg_content( $content ) : true;
 		if ( is_wp_error( $syntax ) ) return $syntax;
 		try {
-			$endpoint = defined( 'MCP_GUTENBERG_VALIDATION_URL' ) ? MCP_GUTENBERG_VALIDATION_URL : 'http://127.0.0.1:8765/validate';
+			$endpoint = defined( 'MCP_GUTENBERG_VALIDATION_URL' ) ? MCP_GUTENBERG_VALIDATION_URL : 'http://127.0.0.1:8766/validate';
 			$address = wp_parse_url( $endpoint );
 			if ( ! is_array( $address ) || 'http' !== ( $address['scheme'] ?? '' ) || '127.0.0.1' !== ( $address['host'] ?? '' ) || '/validate' !== ( $address['path'] ?? '' ) || isset( $address['user'] ) || isset( $address['pass'] ) || isset( $address['query'] ) || isset( $address['fragment'] ) ) {
 				throw new RuntimeException( 'Native validation requires its configured local loopback endpoint.' );

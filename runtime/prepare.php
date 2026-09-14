@@ -2,7 +2,11 @@
 /** Prepare installed editor scripts in a native admin context for the current writer. */
 declare( strict_types=1 );
 
-if ( ! defined( 'ABSPATH' ) || 'cli' !== PHP_SAPI ) {
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( 'cli' !== PHP_SAPI ) {
 	http_response_code( 404 );
 	exit;
 }

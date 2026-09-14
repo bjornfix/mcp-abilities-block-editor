@@ -4,7 +4,7 @@ Tags: mcp, gutenberg, block-editor, blocks, automation
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.20.38
+Stable tag: 0.20.39
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -145,12 +145,12 @@ Download the stable plugin ZIP from https://downloads.devenia.com/mcp-abilities-
 1. Use WordPress 6.9 or newer with the WordPress Abilities API.
 2. Install and activate the WordPress MCP Adapter.
 3. Install and activate this plugin.
-4. Start the bundled runtime/server.mjs process with Node.js 22 or newer under an unprivileged account that can run PHP CLI and sandboxed Chrome. Pass the WordPress directory and local port 8765 as its arguments. Keep it running with the server process manager.
+4. Start the bundled runtime/server.mjs process with Node.js 22 or newer under an unprivileged account that can run PHP CLI and sandboxed Chrome. Pass the WordPress directory and local port 8766 as its arguments. Keep it running with the server process manager.
 5. Discover the new `gutenberg/*` abilities through your MCP client.
 
 == Changelog ==
 
-= 0.20.38 =
+= 0.20.39 =
 
 * Validate final page and post content with the installed Gutenberg JavaScript block definitions before saving.
 * Reject invalid or unknown blocks and stop saves when the local validator is unavailable.

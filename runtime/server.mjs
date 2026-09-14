@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 
 if (!process.argv[2]) throw new Error('Pass the WordPress directory or its shared parent.');
 const siteRoot = realpathSync(process.argv[2]);
-const port = Number(process.argv[3] || 8765);
+const port = Number(process.argv[3] || 8766);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('A valid local port is required.');
 const runtime = dirname(fileURLToPath(import.meta.url));
 let active = 0;
