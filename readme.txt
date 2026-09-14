@@ -4,7 +4,7 @@ Tags: mcp, gutenberg, block-editor, blocks, automation
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.20.40
+Stable tag: 0.20.41
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,8 +22,6 @@ The public surface covers four complete jobs:
 * Parse, serialize, transform, lock, insert, duplicate, move, bind, text-edit, normalize, and save nested Gutenberg block trees.
 
 Write operations use normal WordPress object permissions. Post and page writes also pass through the shared content-write policy before WordPress stores the block document. Site Editor writes require the WordPress capability for editing theme options.
-
-Page and post saves, including native editor saves and autosave revisions, require validation with the installed Gutenberg JavaScript block definitions. Invalid or unknown blocks and unavailable validation block the save. The bundled local runtime requires PHP CLI, Node.js 22 or newer, and Chrome with its sandbox enabled. WordPress calls it through the native HTTP API on the same server.
 
 Included abilities:
 
@@ -145,16 +143,13 @@ Download the stable plugin ZIP from https://downloads.devenia.com/mcp-abilities-
 1. Use WordPress 6.9 or newer with the WordPress Abilities API.
 2. Install and activate the WordPress MCP Adapter.
 3. Install and activate this plugin.
-4. Start the bundled runtime/server.mjs process with Node.js 22 or newer under an unprivileged account that can run PHP CLI and sandboxed Chrome. Pass the WordPress directory and local port 8766 as its arguments. Keep it running with the server process manager.
-5. Discover the new `gutenberg/*` abilities through your MCP client.
+4. Discover the new `gutenberg/*` abilities through your MCP client.
 
 == Changelog ==
 
-= 0.20.40 =
-
-* Validate final page and post content with the installed Gutenberg JavaScript block definitions before saving.
-* Reject invalid or unknown blocks and stop saves when the local validator is unavailable.
-* Prepare editor assets with the current writer in an isolated process.
+= 0.20.41 =
+* Keep content operations within WordPress and PHP; preserve native editing without a separate validation process.
+* Preserve the block serialization fixes from 0.20.36.
 
 = 0.20.36 =
 

@@ -2,13 +2,13 @@
 
 Move a registration form below an event programme, reuse a contact section, or inspect the pages that use a shared pattern. This plugin gives an authenticated MCP client 67 WordPress abilities for working with blocks, patterns and Site Editor objects.
 
-[![Release](https://img.shields.io/badge/version-0.20.40-blue)](https://downloads.devenia.com/mcp-abilities-block-editor.zip)
+[![Release](https://img.shields.io/badge/version-0.20.41-blue)](https://downloads.devenia.com/mcp-abilities-block-editor.zip)
 [![License](https://img.shields.io/badge/license-GPLv2%2B-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress](https://img.shields.io/badge/WordPress-6.9%2B-blue)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-purple)](https://www.php.net/)
 
 **Tested up to:** 7.1
-**Stable tag:** 0.20.40
+**Stable tag:** 0.20.41
 **License:** GPLv2 or later
 **Tags:** mcp, gutenberg, block-editor, blocks, automation
 
@@ -35,7 +35,7 @@ For example: “On the event page, move the registration section below the progr
 
 The agent works with the site's registered blocks and WordPress objects. A paragraph inside a group remains part of that group. A synced pattern remains a shared WordPress object whose changes can affect multiple pages.
 
-Page and post saves run the installed Gutenberg JavaScript validator in an isolated local Chrome process. The validator uses the current writer and the site’s registered block scripts. Invalid content and unavailable validation block the save, including saves from the native editor. The bundled local runtime keeps validation on the WordPress server.
+The plugin runs its core operations in WordPress with PHP. It does not require a hosted validation service or a browser runtime on the WordPress server. Your MCP client supplies the agent connection; normal human editing remains available.
 
 ## Before vs After
 
@@ -53,8 +53,7 @@ Editors and developers who use an MCP client to maintain WordPress block content
 ## Requirements
 
 - WordPress 6.9 or newer, with its built-in Abilities API.
-- PHP 8.0 or newer, with PHP CLI available.
-- The bundled local runtime, running with Node.js 22 or newer, PHP CLI, and Chrome with its sandbox available to the web-server account.
+- PHP 8.0 or newer.
 - The official WordPress MCP Adapter for access from an MCP client.
 - An authenticated WordPress user with the capabilities required by each operation.
 
@@ -200,24 +199,22 @@ Saved static blocks need matching attributes and HTML. Preserve the complete `in
 
 `normalize-heading-levels` assigns successive levels in document order from `start_level`, capped at H6. It does not infer the semantic outline. Review the intended heading relationships before using it.
 
-Structural validation and design/copy heuristics have limits. `evaluate-design` requires a rendered visual review; it cannot prove responsive appearance. Site plugins may add policy through `mcp_content_write_preflight` and style context through `mcp_block_editor_design_context`. These site integrations are optional. Native Gutenberg validation is mandatory for all page and post saves, including autosaves.
+Structural validation and design/copy heuristics have limits. `evaluate-design` requires a rendered visual review; it cannot prove responsive appearance. Site plugins may add policy through `mcp_content_write_preflight` and style context through `mcp_block_editor_design_context`. These integrations are optional and do not intercept ordinary native WordPress saves.
 
 ## Installation
 
 1. Confirm the requirements and install the official WordPress MCP Adapter.
 2. Download the [stable plugin ZIP](https://downloads.devenia.com/mcp-abilities-block-editor.zip).
 3. In WordPress, open Plugins → Add New Plugin → Upload Plugin. Install and activate the ZIP.
-4. Start the bundled local validation runtime as described in [Dependency details](DEPENDENCIES.md).
-5. Authenticate the MCP client and verify ability discovery.
-6. Read a page before attempting a write.
+4. Authenticate the MCP client and verify ability discovery.
+5. Read a page before attempting a write.
 
 ## Recent Changes
 
-### 0.20.40
+### 0.20.41
 
-- Validate final page and post content with the installed Gutenberg JavaScript block definitions before saving.
-- Reject invalid or unknown blocks and stop saves when the local validator is unavailable.
-- Prepare editor assets with the current writer in an isolated process.
+- Keep content operations within WordPress and PHP and preserve native editing.
+- Keep the block serialization fixes from 0.20.36.
 
 ### 0.20.36
 
