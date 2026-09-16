@@ -16,7 +16,7 @@ function did_action( string $name ): int {
 
 require_once dirname( __DIR__ ) . '/mcp-abilities-block-editor.php';
 
-if ( array( 'wp_abilities_api_categories_init', 'wp_abilities_api_init' ) !== $hooks ) {
+if ( array( 'admin_init', 'wp_abilities_api_categories_init', 'wp_abilities_api_init' ) !== $hooks ) {
 	throw new RuntimeException( 'The public plugin must register abilities without intercepting native saves.' );
 }
 if ( ! function_exists( 'mcp_abilities_gutenberg_validate_content_write_policy' ) ) {
