@@ -2,13 +2,13 @@
 
 Move a registration form below an event programme, reuse a contact section, or inspect the pages that use a shared pattern. This plugin gives an authenticated MCP client 67 WordPress abilities for working with blocks, patterns and Site Editor objects.
 
-[![Release](https://img.shields.io/badge/version-0.20.41-blue)](https://downloads.devenia.com/mcp-abilities-block-editor.zip)
+[![Release](https://img.shields.io/badge/version-0.20.42-blue)](https://downloads.devenia.com/mcp-abilities-block-editor.zip)
 [![License](https://img.shields.io/badge/license-GPLv2%2B-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress](https://img.shields.io/badge/WordPress-6.9%2B-blue)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-purple)](https://www.php.net/)
 
 **Tested up to:** 7.1
-**Stable tag:** 0.20.41
+**Stable tag:** 0.20.42
 **License:** GPLv2 or later
 **Tags:** mcp, gutenberg, block-editor, blocks, automation
 
@@ -203,6 +203,9 @@ Structural validation and design/copy heuristics have limits. `evaluate-design` 
 
 ## Installation
 
+
+For update notifications in WordPress, install [Devenia MCP Updater](https://downloads.devenia.com/devenia-mcp-updater.zip). The updater is optional. You choose which plugins update automatically through WordPress.
+
 1. Confirm the requirements and install the official WordPress MCP Adapter.
 2. Download the [stable plugin ZIP](https://downloads.devenia.com/mcp-abilities-block-editor.zip).
 3. In WordPress, open Plugins → Add New Plugin → Upload Plugin. Install and activate the ZIP.
@@ -210,6 +213,11 @@ Structural validation and design/copy heuristics have limits. `evaluate-design` 
 5. Read a page before attempting a write.
 
 ## Recent Changes
+
+
+### 0.20.42
+
+Add one dismissible Plugins-screen reminder when Devenia MCP Updater is missing or inactive, with persistent install or activate links. Automatic updates remain your choice in WordPress.
 
 ### 0.20.41
 
