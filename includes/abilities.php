@@ -4,14 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * Register block-editor MCP abilities.
- */
-function mcp_abilities_gutenberg_register_abilities(): void {
-	if ( ! mcp_abilities_gutenberg_check_dependencies() ) {
-		return;
-	}
-
+/** Register the block editor tools after their dependencies are available. */
+function mcp_abilities_gutenberg_register_block_tools(): void {
 	mcp_abilities_gutenberg_register_ability(
 		'gutenberg/get-theme-context',
 		array(

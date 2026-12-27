@@ -2,13 +2,13 @@
 
 Move a registration form below an event programme, reuse a contact section, or inspect the pages that use a shared pattern. This plugin gives an authenticated MCP client 67 WordPress abilities for working with blocks, patterns and Site Editor objects.
 
-[![Release](https://img.shields.io/badge/version-0.20.42-blue)](https://downloads.devenia.com/mcp-abilities-block-editor.zip)
+[![Release](https://img.shields.io/badge/version-0.20.43-blue)](https://downloads.devenia.com/mcp-abilities-block-editor.zip)
 [![License](https://img.shields.io/badge/license-GPLv2%2B-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress](https://img.shields.io/badge/WordPress-6.9%2B-blue)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-purple)](https://www.php.net/)
 
 **Tested up to:** 7.1
-**Stable tag:** 0.20.42
+**Stable tag:** 0.20.43
 **License:** GPLv2 or later
 **Tags:** mcp, gutenberg, block-editor, blocks, automation
 
@@ -214,6 +214,10 @@ For update notifications in WordPress, install [Devenia MCP Updater](https://dow
 
 ## Recent Changes
 
+
+### 0.20.43
+
+- Load block tools, catalogs and mutation commands when WordPress registers abilities. Other plugins can still validate and save block content through the shared editing functions.
 
 ### 0.20.42
 

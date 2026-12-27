@@ -4,7 +4,7 @@ Tags: mcp, gutenberg, block-editor, blocks, automation
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 0.20.42
+Stable tag: 0.20.43
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -148,6 +148,9 @@ For update notifications in WordPress, install [Devenia MCP Updater](https://dow
 4. Discover the new `gutenberg/*` abilities through your MCP client.
 
 == Changelog ==
+
+= 0.20.43 =
+* Load block tools, catalogs and mutation commands when WordPress registers abilities. Other plugins can still validate and save block content through the shared editing functions.
 
 = 0.20.42 =
 * Add one dismissible Plugins-screen reminder when Devenia MCP Updater is missing or inactive, with persistent install or activate links. Automatic updates remain your choice in WordPress.
