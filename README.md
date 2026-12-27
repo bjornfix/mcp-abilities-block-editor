@@ -7,7 +7,7 @@ Move a registration form below an event programme, reuse a contact section, or i
 [![WordPress](https://img.shields.io/badge/WordPress-6.9%2B-blue)](https://wordpress.org/)
 [![PHP](https://img.shields.io/badge/PHP-8.0%2B-purple)](https://www.php.net/)
 
-**Tested up to:** 7.1
+**Tested up to:** 7.2
 **Stable tag:** 0.20.43
 **License:** GPLv2 or later
 **Tags:** mcp, gutenberg, block-editor, blocks, automation
